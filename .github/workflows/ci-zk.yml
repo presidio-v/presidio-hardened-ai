@@ -54,7 +54,12 @@ jobs:
       - name: cargo audit (RustSec advisories against Cargo.lock)
         run: |
           cargo install cargo-audit --locked --version 0.22.2
-          cargo audit --file rust/Cargo.lock
+          # RUSTSEC-2026-0620 (curve25519-dalek AVX-512 backend, waived 2026-11-29): on
+          # 4.1.x that backend is only compiled by a nightly rustc; builds here and from
+          # the repo root use stable (rust-toolchain.toml). The fix is dalek >= 5.1.0,
+          # which bulletproofs 5.0.0 (dalek ^4.1.1) cannot take yet. Remove the ignore
+          # when a bulletproofs release allows dalek >= 5.1. See SECURITY.md.
+          cargo audit --file rust/Cargo.lock --ignore RUSTSEC-2026-0620
 
       - name: Build + install the native backend (maturin)
         run: |

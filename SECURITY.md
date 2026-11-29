@@ -344,6 +344,19 @@ how common implementation weaknesses are countered, and the known limits above) 
 [ASSURANCE.md](ASSURANCE.md); components, data flow and trust boundaries are in
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Dependency advisory waivers
+
+**RUSTSEC-2026-0620** (`curve25519-dalek` 4.1.3, waived 2026-11-29). The AVX-512 backend
+can return wrong results for a scalar multiplication on an attacker-chosen point. On the
+4.0.0–4.1.3 line that backend is only compiled by a **nightly** compiler on a CPU with
+`avx512ifma` and `avx512vl`; the stable build uses the serial or AVX2 backend, which the
+advisory lists as unaffected. The native `[zk]` backend is not published as a wheel: CI
+and anyone who builds it from this repository use the stable toolchain pinned in
+`rust-toolchain.toml`. Do not build `rust/` with nightly. The fix is `curve25519-dalek`
+5.1.0, which `bulletproofs` 5.0.0 (it requires `^4.1.1`) cannot take yet, so `ci-zk`
+ignores this ID in `cargo audit`. Exit condition: a `bulletproofs` release that allows
+`curve25519-dalek >= 5.1.0`; then upgrade both and remove the ignore.
+
 ## Test keys in this repository
 
 `tests/vectors/signing/` holds presidio-evidence's golden vectors, copied verbatim (see

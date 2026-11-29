@@ -1,0 +1,4 @@
+# Builds of rust/ (the native [zk] backend) must use stable: on curve25519-dalek 4.1.x
+# a nightly compiler enables the AVX-512 backend affected by RUSTSEC-2026-0620.
+[toolchain]
+channel = "stable"

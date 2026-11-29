@@ -10,6 +10,13 @@ accepted ADRs. The cross-repo `EvidenceRef@1` contract is **unchanged** througho
 
 ## [Unreleased]
 
+### Security
+- **RUSTSEC-2026-0620 waived for the native `[zk]` backend, with a stable-toolchain pin.**
+  The `curve25519-dalek` 4.1.3 AVX-512 bug is only compiled in by a nightly compiler; a new
+  `rust-toolchain.toml` pins `stable` for builds from the repository, and `ci-zk` ignores the
+  ID in `cargo audit` until `bulletproofs` allows `curve25519-dalek >= 5.1.0`. SECURITY.md
+  records the reasoning and exit condition.
+
 ## [0.33.0] — 2026-11-14
 
 ### Security
