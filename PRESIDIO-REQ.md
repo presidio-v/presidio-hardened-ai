@@ -51,7 +51,7 @@ CLI command: `pai`
 - Runtime dependency on `presidio-evidence` (canonical JSON, evidence signing, envelope).
 - `pyproject.toml` + hatchling + Typer CLI; `src/presidio_ai/` layout.
 - 80%+ test coverage with pytest; ruff lint + format clean.
-- LICENSE = MIT. Version = 0.33.0.
+- LICENSE = MIT. Version = 0.34.0 (final release; the project is sunset).
 
 ---
 
@@ -94,8 +94,9 @@ CLI command: `pai`
 | v0.31.0 | — | Strict canonical JSON + decimal-string privacy parameters (#68); ADR-0002 provenance `parents` + `--parent` (#67) | Shipped (not published) |
 | v0.32.0 | — | First public release: presidio-evidence dependency, Python 3.11+, verified `--gate-certificate` (#77), pre-publication security fixes | Shipped |
 | v0.32.1 | — | Security fixes: CSPRNG DP noise by default in `pai dp-train` / `pai fl-train`; MPA before aggregation in the secure and GOD rounds | Shipped |
-| v0.33.0 | — | Ledger parsing hardened and fuzzed, HTTPS-or-loopback `fl.transport.serve()`, over-budget CLI exit 4, OpenSSF baseline | **Current** |
-| — | — | `ci-zk` manual until first green build on a Rust runner; then benchmarks | Deferred |
+| v0.33.0 | — | Ledger parsing hardened and fuzzed, HTTPS-or-loopback `fl.transport.serve()`, over-budget CLI exit 4, OpenSSF baseline | Shipped |
+| v0.34.0 | — | GOD dealing refuses unless input disclosure is accepted (GHSA-fgrv-fv94-8c95); post-quantum posture stated; project sunset | **Final** |
+| — | — | `ci-zk` manual until first green build on a Rust runner; then benchmarks | Withdrawn (sunset) |
 
 ---
 

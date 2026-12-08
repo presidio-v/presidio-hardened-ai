@@ -907,6 +907,10 @@ def run_god_consortium_round(
     if len(dims) != 1 or 0 in dims:
         raise ConsortiumError("all parties must submit non-empty updates of one dimension")
     dim = dims.pop()
+    # In-process simulation: this function already holds every plaintext update, and the
+    # commitments never leave it, so their non-hiding property discloses nothing new here.
+    # A deployment that sends DealtInput to other parties does disclose each update
+    # (GHSA-fgrv-fv94-8c95).
     dealt = {
         p: deal_input(
             [round(v * scale) for v in updates[p]],
@@ -914,6 +918,7 @@ def run_god_consortium_round(
             n_holders=n,
             group=group,
             rng=rng,
+            accept_input_disclosure=True,
         )
         for p in parties
     }
