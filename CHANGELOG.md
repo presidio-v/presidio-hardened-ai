@@ -11,6 +11,12 @@ accepted ADRs. The cross-repo `EvidenceRef@1` contract is **unchanged** througho
 ## [Unreleased]
 
 ### Security
+- **GOD aggregation disclosed individual party updates (GHSA-fgrv-fv94-8c95, medium).** The
+  Feldman commitments of `fl.god.deal_input` are not hiding (`C_0 = g^s` over a small
+  quantised range), so any holder could recover every other party's update, contrary to the
+  documented confidentiality property. `deal_input` now refuses to run unless the caller passes
+  `accept_input_disclosure=True`; `run_god_consortium_round` (in-process) passes it. SECURITY.md
+  and ASSURANCE.md state the limit. The masking round and the CLI were not affected.
 - **RUSTSEC-2026-0620 waived for the native `[zk]` backend, with a stable-toolchain pin.**
   The `curve25519-dalek` 4.1.3 AVX-512 bug is only compiled in by a nightly compiler; a new
   `rust-toolchain.toml` pins `stable` for builds from the repository, and `ci-zk` ignores the

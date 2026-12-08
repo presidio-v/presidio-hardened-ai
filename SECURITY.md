@@ -176,7 +176,10 @@ changing the `EvidenceRef` shape, which matches the
 
 Multi-party consortium training (ADR-0001) lets mutually-distrusting parties compute an
 aggregate model update such that the coordinator — and any colluding minority below the
-threshold — learns only the aggregate, never an individual party's update. Controls:
+threshold — learns only the aggregate, never an individual party's update. This holds for the
+masking round below; it does **not** hold for the guaranteed-output-delivery path, whose
+commitments reveal each party's update to the other parties (see *Guaranteed Output Delivery*,
+GHSA-fgrv-fv94-8c95). Controls:
 
 - **Secure aggregation by additive masking** (`fl.secure_agg`) — antisymmetric pairwise
   masks cancel in the sum; per-party self-masks close the dropped-party stripping window.
@@ -307,6 +310,15 @@ actively misbehave, so one bad member cannot deny service to the consortium.
   bounded cheating with no new crypto. Each retry is a new signed round attempt. **Limit:**
   comparing the aggregate before and after an exclusion reveals the excluded party's update;
   that party is a cryptographically attributed cheater, so the leak is limited to it.
+- **No input confidentiality between parties (GHSA-fgrv-fv94-8c95).** The Feldman commitments
+  are binding, not hiding: `commitments[i][0]` is `g^s` for a quantised coordinate `s` in a
+  small range, so every holder that receives a party's `DealtInput` recovers that party's
+  update by a discrete-log search (milliseconds per coordinate). Versions up to 0.33.0 claimed
+  otherwise. Since 0.34.0 `deal_input` refuses to run unless the caller passes
+  `accept_input_disclosure=True`; the in-process `run_god_consortium_round` passes it, because
+  the commitments never leave the process that already holds every update. Where individual
+  updates must stay confidential, use the masking round. Per-silo differential privacy on
+  training records is unaffected. No hiding-commitment (Pedersen VSS) redesign is planned.
 
 **Trust premise.** GOD is achievable **only under an honest majority** (`n ≥ 2t+1`); a dishonest
 majority can always withhold the output. Adopting GOD therefore means the consortium accepts a
