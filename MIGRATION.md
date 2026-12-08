@@ -1,5 +1,13 @@
 # Migration notes
 
+## 0.34.0: GOD dealing needs explicit acceptance; final release
+
+`fl.god.deal_input` raises `GODError` unless called with `accept_input_disclosure=True`, because
+its commitments reveal the input to every holder (GHSA-fgrv-fv94-8c95). Code that deals inputs to
+other parties must either accept that disclosure explicitly or move to the masking round
+(`run_consortium_round`). `run_god_consortium_round` is unchanged for callers. This is the final
+release: the project is sunset and will not receive further fixes.
+
 ## 0.33.0: over-budget exits 4
 
 `dp-train`, `dp-charge`, `fl-train` and `consortium-round` now exit **4** when a charge

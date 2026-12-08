@@ -58,8 +58,23 @@ def deal_input(
     n_holders: int,
     group: SchnorrGroup = MODP2048_GROUP,
     rng=None,
+    accept_input_disclosure: bool = False,
 ) -> DealtInput:
-    """Feldman-VSS-share each coordinate of ``values`` among ``n_holders`` parties."""
+    """Feldman-VSS-share each coordinate of ``values`` among ``n_holders`` parties.
+
+    The commitments are **not hiding**: ``commitments[i][0]`` is ``g^value``, and a quantised
+    update coordinate lies in a small range, so anyone who receives the commitments recovers
+    the value by a discrete-log search (GHSA-fgrv-fv94-8c95). Sending a :class:`DealtInput` to
+    other parties therefore discloses this party's individual update to them. The call is
+    refused unless ``accept_input_disclosure=True`` states that this is acceptable; use the
+    masking round (:func:`presidio_ai.fl.run_consortium_round`) where individual updates must
+    stay confidential.
+    """
+    if not accept_input_disclosure:
+        raise GODError(
+            "deal_input commitments reveal the input to every holder (GHSA-fgrv-fv94-8c95); "
+            "pass accept_input_disclosure=True only if holders may learn each party's update"
+        )
     shares: list[dict[int, int]] = []
     commitments: list[list[int]] = []
     for v in values:

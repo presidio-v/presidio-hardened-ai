@@ -29,7 +29,9 @@ def _rng(seed=0):
 
 def _deal(parties, vals, t, n):
     return {
-        p: deal_input(vals[p], threshold=t, n_holders=n, group=G, rng=_rng(i))
+        p: deal_input(
+            vals[p], threshold=t, n_holders=n, group=G, rng=_rng(i), accept_input_disclosure=True
+        )
         for i, p in enumerate(parties)
     }
 
@@ -97,9 +99,13 @@ def _high_degree(values):
 
 
 def _malformed_cases():
-    good = deal_input([5, 5], threshold=3, n_holders=5, group=G, rng=_rng(9))
+    good = deal_input(
+        [5, 5], threshold=3, n_holders=5, group=G, rng=_rng(9), accept_input_disclosure=True
+    )
     return {
-        "wrong-dimension": deal_input([5], threshold=3, n_holders=5, group=G, rng=_rng(9)),
+        "wrong-dimension": deal_input(
+            [5], threshold=3, n_holders=5, group=G, rng=_rng(9), accept_input_disclosure=True
+        ),
         "length-mismatch": DealtInput(shares=good.shares[:1], commitments=good.commitments),
         "high-degree": _high_degree([5, 5]),
         "missing-holder": DealtInput(
@@ -128,8 +134,12 @@ def test_god_excludes_malformed_dealer_and_still_delivers(case, first):
 
 def test_god_requires_majority_dimension_when_dim_omitted():
     dealt = {
-        "A": deal_input([1], threshold=2, n_holders=3, group=G, rng=_rng(1)),
-        "B": deal_input([1, 2], threshold=2, n_holders=3, group=G, rng=_rng(2)),
+        "A": deal_input(
+            [1], threshold=2, n_holders=3, group=G, rng=_rng(1), accept_input_disclosure=True
+        ),
+        "B": deal_input(
+            [1, 2], threshold=2, n_holders=3, group=G, rng=_rng(2), accept_input_disclosure=True
+        ),
     }
     with pytest.raises(GODError, match="majority"):
         god_aggregate(dealt, threshold=2, n_holders=3, group=G)
@@ -267,3 +277,19 @@ def test_unauthorized_god_round_deals_and_aggregates_nothing(tmp_path, monkeypat
             rng=_rng(3),
         )
     assert verify_chain(ledger.path, key=KEY, missing_ok=True) == []
+
+
+def test_deal_input_refuses_without_disclosure_acceptance():
+    # GHSA-fgrv-fv94-8c95: C_0 = g^value is not hiding, so dealing to other parties
+    # discloses the input; the caller must accept that explicitly.
+    with pytest.raises(GODError, match="accept_input_disclosure"):
+        deal_input([5], threshold=2, n_holders=3, group=G, rng=_rng(1))
+
+
+def test_deal_input_commitment_reveals_small_value():
+    # Documents the property the guard is about: a holder recovers a small input from C_0.
+    dealt = deal_input(
+        [37], threshold=2, n_holders=3, group=G, rng=_rng(1), accept_input_disclosure=True
+    )
+    c0 = dealt.commitments[0][0]
+    assert next(s for s in range(64) if pow(G.g, s, G.p) == c0) == 37

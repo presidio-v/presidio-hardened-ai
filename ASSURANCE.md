@@ -21,7 +21,8 @@ this document and SECURITY.md differ, SECURITY.md is authoritative.
 it, and the signed evidence that auditors and the governance spine rely on. A record that
 understates spend, hides a run or claims a stronger guarantee than was computed is the
 failure that matters. (b) The confidentiality of training data and of each consortium
-party's individual update. (c) The soundness of the reported (ε, δ).
+party's individual update (masking round only; the guaranteed-output-delivery path discloses
+individual updates to the other parties, GHSA-fgrv-fv94-8c95). (c) The soundness of the reported (ε, δ).
 
 | Threat | Control |
 |---|---|

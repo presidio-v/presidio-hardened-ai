@@ -4,8 +4,9 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.33.x  | Yes       |
-| 0.32.x  | Yes       |
+| 0.34.0  | Final release; no further fixes (project sunset 2026-12-08) |
+| 0.33.x  | No (affected by GHSA-fgrv-fv94-8c95; upgrade to 0.34.0) |
+| 0.32.x  | No |
 | < 0.32  | No (never published; 0.32.0 is the first public release) |
 
 ### Supported Python runtimes
@@ -20,6 +21,10 @@ same floor as presidio-evidence and ikigov-assess. CI runs the full gate on 3.11
 test suite on 3.12 and 3.13.
 
 ## Reporting a Vulnerability
+
+The project is sunset and the repository will be archived, so no fix can be promised. Reports
+to security@presidio-group.eu are still read and will be published as advisories where users
+need to know.
 
 Please report security vulnerabilities by opening a private GitHub Security Advisory
 (via the "Security" tab → "Report a vulnerability", or
@@ -176,7 +181,10 @@ changing the `EvidenceRef` shape, which matches the
 
 Multi-party consortium training (ADR-0001) lets mutually-distrusting parties compute an
 aggregate model update such that the coordinator — and any colluding minority below the
-threshold — learns only the aggregate, never an individual party's update. Controls:
+threshold — learns only the aggregate, never an individual party's update. This holds for the
+masking round below; it does **not** hold for the guaranteed-output-delivery path, whose
+commitments reveal each party's update to the other parties (see *Guaranteed Output Delivery*,
+GHSA-fgrv-fv94-8c95). Controls:
 
 - **Secure aggregation by additive masking** (`fl.secure_agg`) — antisymmetric pairwise
   masks cancel in the sum; per-party self-masks close the dropped-party stripping window.
@@ -307,6 +315,15 @@ actively misbehave, so one bad member cannot deny service to the consortium.
   bounded cheating with no new crypto. Each retry is a new signed round attempt. **Limit:**
   comparing the aggregate before and after an exclusion reveals the excluded party's update;
   that party is a cryptographically attributed cheater, so the leak is limited to it.
+- **No input confidentiality between parties (GHSA-fgrv-fv94-8c95).** The Feldman commitments
+  are binding, not hiding: `commitments[i][0]` is `g^s` for a quantised coordinate `s` in a
+  small range, so every holder that receives a party's `DealtInput` recovers that party's
+  update by a discrete-log search (milliseconds per coordinate). Versions up to 0.33.0 claimed
+  otherwise. Since 0.34.0 `deal_input` refuses to run unless the caller passes
+  `accept_input_disclosure=True`; the in-process `run_god_consortium_round` passes it, because
+  the commitments never leave the process that already holds every update. Where individual
+  updates must stay confidential, use the masking round. Per-silo differential privacy on
+  training records is unaffected. No hiding-commitment (Pedersen VSS) redesign is planned.
 
 **Trust premise.** GOD is achievable **only under an honest majority** (`n ≥ 2t+1`); a dishonest
 majority can always withhold the output. Adopting GOD therefore means the consortium accepts a
@@ -336,6 +353,19 @@ validation/canary metrics can still pass; v1 *contains and attributes* rather th
 escalation path is a per-party cosine-band ZK proof (ADR-0007 B) and, for a malicious majority of
 contributions, robust aggregation under MPC (ADR-0007 A). The consortium owns the clean validation
 set and canary suite (the suite ships no data).
+
+## Post-quantum posture
+
+All public-key cryptography in this package is classical, and none of it will be migrated:
+Ed25519 evidence signatures, X25519 key agreement for the pairwise masks and the `[mpc]`
+transport, Schnorr-group (MODP-2048) and Ristretto255 commitments, and Bulletproofs range
+proofs. A future quantum computer able to break discrete logarithms would let an attacker who
+recorded a consortium round recover the pairwise mask seeds (and, from Feldman commitments,
+the seeds and inputs directly), and forge signatures, commitments and proofs. Evidence signed
+by this package should be considered verifiable only while Ed25519 is unbroken, unless it is
+also anchored by a hash-based timestamp. HMAC-SHA256, SHA-256 and the ledger hash chain are
+not affected in a way that matters here. Python's TLS (used by `fl.transport`) negotiates a
+hybrid post-quantum key exchange where the interpreter links OpenSSL 3.5 or later.
 
 ## Assurance case
 
