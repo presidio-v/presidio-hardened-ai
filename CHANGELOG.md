@@ -8,7 +8,10 @@ The **P4 consortium** arc (v0.11.0–v0.30.0) hardens multi-party secure aggrega
 accepted ADRs. The cross-repo `EvidenceRef@1` contract is **unchanged** throughout, so the
 `presidio-hardened-ikigov-assess` verifier interoperates with every version below.
 
-## [Unreleased]
+## [0.34.0] — final release
+
+The project is sunset (2026-12-08): this is the last release, and the repository will be
+archived after it.
 
 ### Security
 - **GOD aggregation disclosed individual party updates (GHSA-fgrv-fv94-8c95, medium).** The
@@ -22,6 +25,15 @@ accepted ADRs. The cross-repo `EvidenceRef@1` contract is **unchanged** througho
   `rust-toolchain.toml` pins `stable` for builds from the repository, and `ci-zk` ignores the
   ID in `cargo audit` until `bulletproofs` allows `curve25519-dalek >= 5.1.0`. SECURITY.md
   records the reasoning and exit condition.
+
+### Deprecated
+- **The whole package.** No further releases or fixes; classifier `Development Status :: 7 -
+  Inactive`. README and SECURITY.md carry the sunset notice, the supported-versions table ends
+  at 0.34.0, and the design-partner outreach and forward roadmap are withdrawn.
+
+### Documentation
+- **Post-quantum posture** in SECURITY.md: all public-key cryptography is classical and will not
+  be migrated; what a quantum attacker could recover or forge.
 
 ## [0.33.0] — 2026-11-14
 

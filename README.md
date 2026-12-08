@@ -3,7 +3,14 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/presidio-v/presidio-hardened-ai/badge)](https://scorecard.dev/viewer/?uri=github.com/presidio-v/presidio-hardened-ai)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16301/badge)](https://www.bestpractices.dev/projects/16301)
 
-> v0.33.0 — **Training-time privacy controls (P1–P4):** tamper-evident DP ε-budgets,
+> **Sunset (2026-12-08).** `presidio-hardened-ai` is no longer developed. v0.34.0 is the final
+> release; no further fixes are planned, and the repository will be archived (read-only). The
+> code stays available under the MIT license. Before relying on it, read the limits in
+> [SECURITY.md](SECURITY.md): the guaranteed-output-delivery round does not keep individual
+> updates confidential between parties (GHSA-fgrv-fv94-8c95), and all public-key cryptography
+> in the package is classical (see *Post-quantum posture*).
+
+> v0.34.0 (final) — **Training-time privacy controls (P1–P4):** tamper-evident DP ε-budgets,
 > n-of-m (MPA) authorized training, malicious-secure guaranteed-output-delivery consortium
 > rounds with zero-knowledge bounded-norm (L∞/L2) input validation, and Ed25519-signed
 > evidence the IKI-Gov governance spine verifies from the public key alone.
@@ -275,44 +282,12 @@ guard; `0600`/`0700` file permissions.
 
 ---
 
-## Working with us
+## Status
 
-`presidio-hardened-ai` is past proof-of-concept. The full P1–P4 stack is built and verified
-end to end: per-client differential-privacy accounting with tamper-evident ε-budgets, n-of-m
-authorized (MPA-gated) training, malicious-secure consortium rounds with guaranteed output
-delivery, zero-knowledge bounded-norm input validation (L∞ and L2, enforcing the exact DP clip
-sensitivity), Ed25519-signed evidence, and cross-suite verification by
-`presidio-hardened-ikigov-assess` from the public key alone. We are now selecting a small number
-of **initial design partners** to take it from verified to deployed. This is active outreach —
-we are choosing where to prove the system first, not asking for help.
-
-We are looking for four partner profiles, each matched to a seam that already exists in the
-code. **Federated-learning consortia** — several mutually-distrusting institutions that want a
-shared model without exposing raw data or individual updates — map directly onto the consortium
-round (`run_god_consortium_round`): honest-majority robust aggregation, no trusted coordinator,
-one signed `D4` per round. **Regulated data custodians** who need high-privacy-cost work gated by
-human or system sign-off use the n-of-m MPA control and per-silo ε-budgets. **Auditors and
-compliance teams** consume the other end — the tamper-evident ledger and the signed `D4`
-EvidenceRef, verifiable offline against a held public key, with `ikigov` turning it into a
-framework-mapped assessment. **Cloud and on-prem ML infrastructure operators** are the partners
-who would exercise the heavier `[torch]`, `[mpc]`, and `[zk]` lanes on real hardware.
-
-Three concrete validations would close the loop with a partner: a first live consortium round
-aggregating *real model weights* across entities; an auditor *signing off from a signed `D4`
-alone*, with no access to the underlying data or training run; and *cross-entity DP-budget
-accountability*, with each participant's ε spend reconciled against the shared, tamper-evident
-ledger.
-
-To be precise about status: the cryptographic core, the governance flow, and the cross-suite
-evidence loop are tested and reproducible today on the pure-Python path. The native acceleration
-lanes — `[mpc]` (authenticated X25519 key agreement + transport) and `[zk]` (Ristretto255 +
-Bulletproofs) — are committed as audited-dependency source and validated by decision-equivalence
-tests, but their first production build and benchmarking is the immediate next step, and one we
-would take *with a partner's infrastructure*. Nothing here is claimed to be running in production
-yet — that is precisely what a design partnership is for.
-
-If one of these profiles is yours, reach out through the repository (open a discussion, or use
-the contact in [SECURITY.md](SECURITY.md)).
+Sunset on 2026-12-08: the project is not economically viable to carry further, so it will not
+be developed, deployed with design partners or maintained. The P1–P4 stack described above is
+complete and tested on the pure-Python path; the native `[mpc]` and `[zk]` lanes never had a
+production build. Nothing here runs in production.
 
 ## Roadmap
 
@@ -327,16 +302,10 @@ the contact in [SECURITY.md](SECURITY.md)).
 | P4 | v0.30.0 | Byzantine-ML robustness gate: aggregate validation + rollback |
 | — | v0.31.0–v0.32.0 | Strict canonical JSON, provenance parents, presidio-evidence dependency; first public release |
 | — | v0.32.1 | Security fixes: CSPRNG DP noise in the CLI, MPA before aggregation |
-| **—** | **v0.33.0** | **Ledger parsing hardened and fuzzed, HTTPS-or-loopback FL transport, over-budget exit 4 — current** |
+| — | v0.33.0 | Ledger parsing hardened and fuzzed, HTTPS-or-loopback FL transport, over-budget exit 4 |
+| **—** | **v0.34.0** | **GOD dealing refuses unless input disclosure is accepted (GHSA-fgrv-fv94-8c95); sunset — final release** |
 
-Next 12 months (to 2027-Q4), planned work only:
-
-- **Done (2026-Q4)** — OpenSSF Best Practices silver; hash-pinned installs in every CI lane;
-  Rust static analysis (`clippy`, `cargo audit`) in the `[zk]` lane.
-- **Next (2027-H1)** — the first production build and benchmarks of the `[mpc]` and `[zk]`
-  lanes on real infrastructure (see *Working with us*).
-- **Later (under evaluation)** — the items ADR-0007 defers: a per-party cosine-band ZK
-  increment and robust aggregation under MPC for a malicious majority of contributions.
+No further work is planned.
 
 Seven accepted ADRs (`docs/adr/`, see the [index](docs/adr/README.md)) cover the P4 arc.
 See [PRESIDIO-REQ.md](PRESIDIO-REQ.md) for the full deliberation log and

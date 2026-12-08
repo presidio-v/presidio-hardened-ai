@@ -4,8 +4,9 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.33.x  | Yes       |
-| 0.32.x  | Yes       |
+| 0.34.0  | Final release; no further fixes (project sunset 2026-12-08) |
+| 0.33.x  | No (affected by GHSA-fgrv-fv94-8c95; upgrade to 0.34.0) |
+| 0.32.x  | No |
 | < 0.32  | No (never published; 0.32.0 is the first public release) |
 
 ### Supported Python runtimes
@@ -20,6 +21,10 @@ same floor as presidio-evidence and ikigov-assess. CI runs the full gate on 3.11
 test suite on 3.12 and 3.13.
 
 ## Reporting a Vulnerability
+
+The project is sunset and the repository will be archived, so no fix can be promised. Reports
+to security@presidio-group.eu are still read and will be published as advisories where users
+need to know.
 
 Please report security vulnerabilities by opening a private GitHub Security Advisory
 (via the "Security" tab → "Report a vulnerability", or
@@ -348,6 +353,19 @@ validation/canary metrics can still pass; v1 *contains and attributes* rather th
 escalation path is a per-party cosine-band ZK proof (ADR-0007 B) and, for a malicious majority of
 contributions, robust aggregation under MPC (ADR-0007 A). The consortium owns the clean validation
 set and canary suite (the suite ships no data).
+
+## Post-quantum posture
+
+All public-key cryptography in this package is classical, and none of it will be migrated:
+Ed25519 evidence signatures, X25519 key agreement for the pairwise masks and the `[mpc]`
+transport, Schnorr-group (MODP-2048) and Ristretto255 commitments, and Bulletproofs range
+proofs. A future quantum computer able to break discrete logarithms would let an attacker who
+recorded a consortium round recover the pairwise mask seeds (and, from Feldman commitments,
+the seeds and inputs directly), and forge signatures, commitments and proofs. Evidence signed
+by this package should be considered verifiable only while Ed25519 is unbroken, unless it is
+also anchored by a hash-based timestamp. HMAC-SHA256, SHA-256 and the ledger hash chain are
+not affected in a way that matters here. Python's TLS (used by `fl.transport`) negotiates a
+hybrid post-quantum key exchange where the interpreter links OpenSSL 3.5 or later.
 
 ## Assurance case
 
